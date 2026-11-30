@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黃凱義 | 文藝復興個人典藏與網頁製作指南</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts：古典襯線體 Playfair Display 與 Noto Serif TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#F5EFE6',
+                        parchmentDark: '#EAE0D0',
+                        terracotta: '#B85042',
+                        terracottaDark: '#963D31',
+                        renaissanceGold: '#C59B27',
+                        goldLight: '#DFBE6F',
+                        cypress: '#3A4F41',
+                        cypressDark: '#2A3A30',
+                        espresso: '#2C1E16',
+                        sepiaText: '#4A3728'
+                    },
+                    fontFamily: {
+                        serifTC: ['"Noto Serif TC"', 'serif'],
+                        display: ['"Playfair Display"', '"Noto Serif TC"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 羊皮紙細膩紋理與古典捲軸樣式 */
+        body {
+            background-color: #F5EFE6;
+            color: #2C1E16;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(197, 155, 39, 0.08) 0%, transparent 70%),
+                linear-gradient(to bottom, rgba(234, 224, 208, 0.4) 0%, rgba(245, 239, 230, 0.9) 100%);
+            overflow-x: hidden;
+        }
+
+        /* 文藝復興雙線金邊畫框效果 */
+        .renaissance-frame {
+            border: 2px solid #C59B27;
+            box-shadow: 
+                inset 0 0 0 4px #F5EFE6,
+                inset 0 0 0 5px rgba(197, 155, 39, 0.5),
+                0 10px 25px -5px rgba(44, 30, 22, 0.12);
+        }
+
+        /* 古典雕花分隔線 */
+        .ornament-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #C59B27;
+        }
+        .ornament-divider::before,
+        .ornament-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid rgba(197, 155, 39, 0.6);
+        }
+        .ornament-divider:not(:empty)::before {
+            margin-right: 1rem;
+        }
+        .ornament-divider:not(:empty)::after {
+            margin-left: 1rem;
+        }
+
+        /* 自訂 Modal 捲軸 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #EAE0D0;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #C59B27;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #B85042;
+        }
+    </style>
+</head>
+<body class="font-serifTC antialiased selection:bg-terracotta selection:text-parchment">
+
+    <!-- 頂部固定導覽與「教學按鈕」 -->
+    <header class="sticky top-0 z-40 bg-espresso/95 backdrop-blur-md border-b-2 border-renaissanceGold shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 左側個人徽章與名號 -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-terracotta border-2 border-renaissanceGold flex items-center justify-center text-parchment font-display font-bold text-lg shadow-inner">
+                    黃
+                </div>
+                <div>
+                    <span class="text-parchment font-bold text-lg tracking-wider block leading-tight">黃凱義 <span class="text-renaissanceGold font-display italic text-sm font-normal">Kai-Yi Huang</span></span>
+                    <span class="text-goldLight/80 text-xs tracking-widest">龍華科技大學 · 工業管理系</span>
+                </div>
+            </div>
+
+            <!-- 右側核心功能：隨時開啟網頁製作教學按鈕 -->
+            <div class="flex items-center space-x-3">
+                <button onclick="openTutorialModal()" class="group relative inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-terracotta to-terracottaDark hover:from-renaissanceGold hover:to-amber-600 text-parchment font-bold text-sm sm:text-base border border-goldLight shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer">
+                    <span class="text-lg">📜</span>
+                    <span>網頁製作與部署教學</span>
+                    <span class="hidden md:inline-block text-xs bg-espresso/40 px-2 py-0.5 rounded-full text-goldLight border border-goldLight/30">操作手冊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主視覺英雄區塊 (Hero Section) -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+        
+        <section class="renaissance-frame bg-parchment rounded-2xl p-6 sm:p-10 md:p-12 relative overflow-hidden">
+            <!-- 角落古典裝飾紋樣 -->
+            <div class="absolute top-3 left-3 text-renaissanceGold/40 text-2xl"><i class="fa-solid fa-florin-sign"></i></div>
+            <div class="absolute top-3 right-3 text-renaissanceGold/40 text-2xl"><i class="fa-solid fa-florin-sign"></i></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- 左側個人介紹 -->
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cypress/10 border border-cypress/30 text-cypress text-xs sm:text-sm font-semibold tracking-wider">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>廿三歲 · 理性管理與感性創作的交匯</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-espresso leading-tight tracking-wide">
+                        你好，我是<span class="text-terracotta underline decoration-renaissanceGold/60 decoration-2 underline-offset-8">黃凱義</span>
+                    </h1>
+
+                    <p class="font-display italic text-lg sm:text-xl text-cypress font-medium">
+                        “L'arte della gestione e la passione per la creazione.” — 管理之藝，創作之魂。
+                    </p>
+
+                    <p class="text-sepiaText text-base sm:text-lg leading-relaxed">
+                        目前就讀於<strong>龍華科技大學工業管理系</strong>，今年 23 歲。在課業中我專注於系統優化、流程效率與邏輯分析；在課餘時間，我熱愛透過<strong>健身鍛鍊體能</strong>、在球場上揮灑汗水<strong>打羽毛球</strong>、享受<strong>長跑</strong>的節奏，更在虛擬世界中探索<strong>電子遊戲</strong>的策略樂趣。此外，我也是一位 <strong>YouTube 卡通創作者</strong>，將腦海中的奇思妙想化為生動的動畫故事。
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3">
+                        <a href="#passions" class="px-5 py-2.5 rounded-xl bg-cypress hover:bg-cypressDark text-parchment font-semibold text-sm transition shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-feather-pointed"></i> 探索我的生活志趣
+                        </a>
+                        <a href="#youtube-studio" class="px-5 py-2.5 rounded-xl bg-parchmentDark hover:bg-renaissanceGold/20 text-espresso border border-renaissanceGold font-semibold text-sm transition flex items-center gap-2">
+                            <i class="fa-brands fa-youtube text-terracotta"></i> 觀賞卡通創作頻道
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 右側文藝復興肖像畫框 -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-64 sm:w-72 md:w-80 aspect-[4/5] rounded-2xl p-3 bg-gradient-to-b from-renaissanceGold via-amber-700 to-espresso shadow-2xl">
+                        <div class="w-full h-full rounded-xl overflow-hidden bg-espresso relative border border-goldLight/50">
+                            <img 
+                                src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80" 
+                                alt="黃凱義個人形象示意圖" 
+                                onerror="this.src='https://placehold.co/600x750/3A4F41/F5EFE6?text=Kai-Yi+Huang'"
+                                class="w-full h-full object-cover object-center sepia-[.18] contrast-105 hover:scale-105 transition-transform duration-700"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-espresso/90 via-transparent to-transparent flex flex-col justify-end p-5 text-parchment">
+                                <span class="text-xs uppercase tracking-widest text-goldLight font-display">Anno Domini · 23 Years Old</span>
+                                <p class="font-bold text-lg">黃凱義 · 工業管理與動畫人</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 古典分隔線 -->
+        <div class="ornament-divider text-lg">
+            <span class="px-3 font-display italic text-espresso font-bold">Le Mie Passioni · 四大生活篇章</span>
+        </div>
+
+        <!-- 四大領域卡片展示 (工業管理、體能運動、遊戲世界、卡通創作) -->
+        <section id="passions" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            
+            <!-- 卡片 1：工業管理專業 -->
+            <div class="bg-parchmentDark/60 border border-renaissanceGold/60 rounded-2xl p-6 sm:p-8 shadow-md hover:shadow-xl transition duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="w-12 h-12 rounded-xl bg-cypress text-parchment flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-gears"></i>
+                        </span>
+                        <span class="text-xs font-display italic text-cypress font-bold tracking-wider uppercase border border-cypress/30 px-3 py-1 rounded-full">Academic & Logic</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-espresso mb-2">龍華科大 · 工業管理系</h2>
+                    <p class="text-sepiaText leading-relaxed text-sm sm:text-base">
+                        結合工程思維與企業管理，學習生產排程、品質管制、人因工程與數據分析。這份訓練讓我無論在規劃專案、製作動畫腳本，甚至建立個人網頁時，都能以最有條理、高效率的方式拆解步驟。
+                    </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-renaissanceGold/30 flex flex-wrap gap-2 text-xs font-semibold text-cypress">
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-cypress/20">#精實管理</span>
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-cypress/20">#流程優化</span>
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-cypress/20">#系統化思維</span>
+                </div>
+            </div>
+
+            <!-- 卡片 2：體能健身、羽毛球與跑步 -->
+            <div class="bg-parchmentDark/60 border border-renaissanceGold/60 rounded-2xl p-6 sm:p-8 shadow-md hover:shadow-xl transition duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="w-12 h-12 rounded-xl bg-terracotta text-parchment flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-dumbbell"></i>
+                        </span>
+                        <span class="text-xs font-display italic text-terracotta font-bold tracking-wider uppercase border border-terracotta/30 px-3 py-1 rounded-full">Body & Endurance</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-espresso mb-2">體能鍛鍊 · 羽毛球與跑步</h2>
+                    <p class="text-sepiaText leading-relaxed text-sm sm:text-base">
+                        文藝復興崇尚身心和諧。我熱衷於<strong>體能訓練</strong>維持最佳狀態；在<strong>羽毛球場</strong>上享受高速揮拍與步法變換的爆發力；而<strong>跑步</strong>則是與自己對話的時光，訓練耐力與專注度。
+                    </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-renaissanceGold/30 flex flex-wrap gap-2 text-xs font-semibold text-terracotta">
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-terracotta/20">#重量與體能</span>
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-terracotta/20">#羽毛球競技</span>
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-terracotta/20">#長跑耐力</span>
+                </div>
+            </div>
+
+            <!-- 卡片 3：YouTube 卡通創作工坊 -->
+            <div id="youtube-studio" class="bg-parchmentDark/60 border border-renaissanceGold/60 rounded-2xl p-6 sm:p-8 shadow-md hover:shadow-xl transition duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="w-12 h-12 rounded-xl bg-renaissanceGold text-espresso flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-film"></i>
+                        </span>
+                        <span class="text-xs font-display italic text-amber-800 font-bold tracking-wider uppercase border border-renaissanceGold px-3 py-1 rounded-full">YouTube Studio</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-espresso mb-2">YouTube 獨立卡通創作者</h2>
+                    <p class="text-sepiaText leading-relaxed text-sm sm:text-base">
+                        從分鏡構思、角色繪製、動態製作到配音剪輯，我將生活中的幽默與創意製作成原創卡通短片並發布在 YouTube 上，用輕鬆有趣的方式與觀眾分享快樂。
+                    </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-renaissanceGold/30 flex items-center justify-between">
+                    <div class="flex flex-wrap gap-2 text-xs font-semibold text-amber-900">
+                        <span class="bg-parchment px-2.5 py-1 rounded-lg border border-renaissanceGold/40">#原創卡通</span>
+                        <span class="bg-parchment px-2.5 py-1 rounded-lg border border-renaissanceGold/40">#2D動畫</span>
+                    </div>
+                    <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-bold text-terracotta hover:text-espresso underline flex items-center gap-1">
+                        前往 YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 卡片 4：電子遊戲探索 -->
+            <div class="bg-parchmentDark/60 border border-renaissanceGold/60 rounded-2xl p-6 sm:p-8 shadow-md hover:shadow-xl transition duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="w-12 h-12 rounded-xl bg-espresso text-goldLight flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </span>
+                        <span class="text-xs font-display italic text-espresso font-bold tracking-wider uppercase border border-espresso/30 px-3 py-1 rounded-full">Interactive Art</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-espresso mb-2">遊戲世界與策略體驗</h2>
+                    <p class="text-sepiaText leading-relaxed text-sm sm:text-base">
+                        玩遊戲對我而言不僅是放鬆，更是體驗互動敘事、美術風格與機制設計的靈感來源。許多卡通創作的節奏感與視覺張力，正是從優秀的遊戲作品中獲得啟發。
+                    </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-renaissanceGold/30 flex flex-wrap gap-2 text-xs font-semibold text-espresso">
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-espresso/20">#團隊合作</span>
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-espresso/20">#策略反應</span>
+                    <span class="bg-parchment px-2.5 py-1 rounded-lg border border-espresso/20">#視覺靈感</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 底部行動呼籲：再次引導查看教學手冊 -->
+        <section class="bg-cypress text-parchment rounded-2xl p-6 sm:p-8 border-2 border-renaissanceGold shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 text-center md:text-left">
+                <h3 class="text-xl sm:text-2xl font-bold text-goldLight">想了解這個網頁是如何從零打造並免費上架的嗎？</h3>
+                <p class="text-parchment/90 text-sm sm:text-base">
+                    我已將本次「內容蒐集 ➔ AI 單一 HTML 生成提示詞 ➔ GitHub Pages 部署」的完整 SOP 記錄在教學捲軸中，供日後製作專案參考。
+                </p>
+            </div>
+            <button onclick="openTutorialModal()" class="shrink-0 px-6 py-3 rounded-xl bg-renaissanceGold hover:bg-goldLight text-espresso font-black text-sm sm:text-base shadow-md transition transform hover:scale-105 cursor-pointer">
+                📖 開啟完整操作紀錄
+            </button>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-renaissanceGold/50 bg-parchmentDark/80 py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 text-center text-sepiaText text-xs sm:text-sm space-y-1">
+            <p class="font-bold text-espresso">© 2026 黃凱義 (Kai-Yi Huang) · 龍華科技大學工業管理系</p>
+            <p class="font-display italic text-xs">Designed in Italian Renaissance Palette · Single-File HTML Architecture</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 核心功能：網頁製作與部署完整教學彈出視窗 (Tutorial Modal) -->
+    <!-- ===================================================================== -->
+    <div id="tutorialModal" class="fixed inset-0 z-50 hidden bg-espresso/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="bg-parchment border-2 border-renaissanceGold rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.25s_ease-out]">
+            
+            <!-- Modal 頂部標題列 -->
+            <div class="bg-espresso text-parchment px-5 sm:px-8 py-4 border-b-2 border-renaissanceGold flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">📜</span>
+                    <div>
+                        <h2 id="modalTitle" class="text-lg sm:text-xl font-bold text-goldLight tracking-wide">個人網頁生成與 GitHub 部署完整操作紀錄</h2>
+                        <p class="text-xs text-parchment/75">標準化工作流程 (SOP) · 供未來類似網頁專案快速複製參考</p>
+                    </div>
+                </div>
+                <button onclick="closeTutorialModal()" class="w-9 h-9 rounded-lg bg-parchment/10 hover:bg-terracotta text-parchment flex items-center justify-center transition cursor-pointer" title="關閉視窗">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal 步驟快速導覽分頁標籤 -->
+            <div class="bg-parchmentDark px-4 sm:px-8 py-2.5 border-b border-renaissanceGold/40 flex flex-wrap gap-2 shrink-0 text-xs sm:text-sm font-bold">
+                <button onclick="scrollToStep('step1')" class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-terracotta hover:text-parchment text-espresso border border-renaissanceGold/50 transition cursor-pointer">
+                    1️⃣ 內容建立與素材搜尋
+                </button>
+                <button onclick="scrollToStep('step2')" class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-terracotta hover:text-parchment text-espresso border border-renaissanceGold/50 transition cursor-pointer">
+                    2️⃣ 單一 HTML 生成提示詞
+                </button>
+                <button onclick="scrollToStep('step3')" class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-terracotta hover:text-parchment text-espresso border border-renaissanceGold/50 transition cursor-pointer">
+                    3️⃣ 上傳 GitHub 與發布
+                </button>
+                <button onclick="scrollToStep('step4')" class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-terracotta hover:text-parchment text-espresso border border-renaissanceGold/50 transition cursor-pointer">
+                    4️⃣ 日後維護與擴充
+                </button>
+            </div>
+
+            <!-- Modal 滾動內容區 -->
+            <div id="modalBody" class="p-5 sm:p-8 overflow-y-auto custom-scrollbar space-y-8 text-espresso">
+
+                <!-- 步驟一：網頁內容建立或搜尋方式 -->
+                <section id="step1" class="bg-white/60 border border-renaissanceGold/50 rounded-xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-3 border-b border-renaissanceGold/30 pb-3">
+                        <span class="w-8 h-8 rounded-lg bg-cypress text-parchment font-bold flex items-center justify-center shrink-0">1</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-cypress">網頁內容建立與免費素材搜尋方式</h3>
+                    </div>
+                    <p class="text-sm sm:text-base text-sepiaText leading-relaxed">
+                        在請 AI 生成網頁之前，先用工業管理的「結構化思維」盤點個人資料與外部資源，能讓生成的網頁一次到位：
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-parchment p-4 rounded-xl border border-renaissanceGold/40 space-y-1.5">
+                            <h4 class="font-bold text-terracotta flex items-center gap-2"><i class="fa-solid fa-user-pen"></i> 個人核心模組盤點</h4>
+                            <ul class="list-disc list-inside text-sepiaText space-y-1">
+                                <li><strong>基本身份：</strong>姓名、年齡（23歲）、系所（龍華科大工管系）。</li>
+                                <li><strong>興趣標籤：</strong>體能健身、羽毛球、跑步、玩遊戲。</li>
+                                <li><strong>代表作亮點：</strong>YouTube 卡通創作頻道連結與作品簡介。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-parchment p-4 rounded-xl border border-renaissanceGold/40 space-y-1.5">
+                            <h4 class="font-bold text-cypress flex items-center gap-2"><i class="fa-solid fa-magnifying-glass"></i> 免版權素材與視覺搜尋管道</h4>
+                            <ul class="list-disc list-inside text-sepiaText space-y-1">
+                                <li><strong>高畫質照片：</strong>至 <span class="underline font-semibold">Unsplash</span> 或 <span class="underline font-semibold">Pexels</span> 搜尋關鍵字（如 <code>badminton</code>, <code>running</code>, <code>animation</code>），右鍵複製圖片網址即可嵌入。</li>
+                                <li><strong>古典圖示庫：</strong>使用 <span class="underline font-semibold">FontAwesome</span> 或 <span class="underline font-semibold">Google Fonts</span>（搜尋 <code>Noto Serif TC</code> 襯線體）。</li>
+                                <li><strong>文藝復興色票：</strong>羊皮紙 <code>#F5EFE6</code>、赤陶紅 <code>#B85042</code>、古典金 <code>#C59B27</code>、柏樹綠 <code>#3A4F41</code>。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 步驟二：單一 HTML 生成的提示詞 -->
+                <section id="step2" class="bg-white/60 border border-renaissanceGold/50 rounded-xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-renaissanceGold/30 pb-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-terracotta text-parchment font-bold flex items-center justify-center shrink-0">2</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-terracotta">單一 HTML 生成的完整 AI 提示詞 (Prompt)</h3>
+                        </div>
+                        <!-- 一鍵複製按鈕 -->
+                        <button onclick="copyPromptText()" id="copyBtn" class="px-4 py-1.5 rounded-lg bg-espresso hover:bg-cypress text-goldLight font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow cursor-pointer">
+                            <i class="fa-regular fa-copy"></i>
+                            <span id="copyBtnText">一鍵複製此提示詞</span>
+                        </button>
+                    </div>
+
+                    <p class="text-sm text-sepiaText">
+                        未來若要製作類似風格的網頁，只需將下方提示詞複製貼給 AI（並修改括號內的個人資訊），即可直接產出包含所有樣式與互動功能的<strong>單一 `.html` 檔案</strong>：
+                    </p>
+
+                    <!-- 提示詞程式碼區塊 -->
+                    <div class="relative">
+                        <pre id="promptTemplate" class="bg-espresso text-parchment p-4 sm:p-5 rounded-xl text-xs sm:text-sm font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap border-2 border-renaissanceGold/70">請幫我製作一個「單一 HTML 檔案 (Single-File HTML)」的個人介紹與教學網頁，所有 HTML、CSS (使用 Tailwind CSS CDN) 與 JavaScript 都必須整合在同一個檔案中，方便我直接儲存為 index.html 並上傳至 GitHub Pages。
+
+【一、個人資料內容】
+- 姓名與年齡：黃凱義，23 歲
+- 學歷背景：龍華科技大學 工業管理系
+- 興趣專長：體能健身、打羽毛球、跑步、玩遊戲
+- 創作亮點：在 YouTube 頻道製作並發布原創卡通動畫
+
+【二、視覺風格與色系規範】
+- 採用「義大利文藝復興 (Italian Renaissance)」古典美學風格。
+- 主色系：溫暖羊皮紙底色 (#F5EFE6)、托斯卡納赤陶紅 (#B85042)、文藝復興古典金 (#C59B27)、柏樹深綠 (#3A4F41)、深濃縮咖啡文字色 (#2C1E16)。
+- 字體：使用 Google Fonts 的「Noto Serif TC」與「Playfair Display」襯線字體，搭配雙線金邊畫框與古典雕花分隔線。
+- 響應式設計 (RWD)：確保在手機、平板與電腦上皆能完美瀏覽。
+
+【三、必備互動功能】
+- 在網頁最上方導覽列放置一個醒目的「📜 網頁製作與部署教學」按鈕。
+- 點擊該按鈕會彈出一個教學視窗 (Modal)，詳細記錄：1.內容與素材搜尋方式、2.單一 HTML 生成提示詞(附一鍵複製功能)、3.上傳 GitHub 與啟用 GitHub Pages 的完整步驟。</pre>
+                    </div>
+                </section>
+
+                <!-- 步驟三：上傳至 GitHub 的詳細步驟 -->
+                <section id="step3" class="bg-white/60 border border-renaissanceGold/50 rounded-xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-3 border-b border-renaissanceGold/30 pb-3">
+                        <span class="w-8 h-8 rounded-lg bg-renaissanceGold text-espresso font-bold flex items-center justify-center shrink-0">3</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-espresso">上傳至 GitHub 並免費發布成公開網址的詳細步驟</h3>
+                    </div>
+
+                    <div class="space-y-3 text-sm sm:text-base text-sepiaText">
+                        <div class="flex gap-3 items-start bg-parchment p-3.5 rounded-xl border border-renaissanceGold/30">
+                            <span class="px-2.5 py-0.5 rounded bg-espresso text-goldLight font-bold text-xs mt-0.5 shrink-0">Step 3-1</span>
+                            <div>
+                                <h4 class="font-bold text-espresso">將程式碼存檔為 <code>index.html</code></h4>
+                                <p class="text-sm mt-0.5">在電腦桌面新增一個文字文件，貼上 AI 生成的完整程式碼，選擇「另存新檔」，檔名務必輸入 <code class="bg-parchmentDark px-1.5 py-0.5 rounded font-bold text-terracotta">index.html</code>（編碼選 UTF-8）。</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 items-start bg-parchment p-3.5 rounded-xl border border-renaissanceGold/30">
+                            <span class="px-2.5 py-0.5 rounded bg-espresso text-goldLight font-bold text-xs mt-0.5 shrink-0">Step 3-2</span>
+                            <div>
+                                <h4 class="font-bold text-espresso">登入 GitHub 並建立新的儲存庫 (Repository)</h4>
+                                <p class="text-sm mt-0.5">前往 <strong>github.com</strong> 登入帳號 ➔ 點擊右上角 <strong>「+」</strong> ➔ 選擇 <strong>「New repository」</strong> ➔ 輸入專案名稱（例如 <code>my-portfolio</code>）➔ 權限保持 <strong>Public（公開）</strong> ➔ 點擊綠色按鈕 <strong>「Create repository」</strong>。</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 items-start bg-parchment p-3.5 rounded-xl border border-renaissanceGold/30">
+                            <span class="px-2.5 py-0.5 rounded bg-espresso text-goldLight font-bold text-xs mt-0.5 shrink-0">Step 3-3</span>
+                            <div>
+                                <h4 class="font-bold text-espresso">上傳 <code>index.html</code> 檔案</h4>
+                                <p class="text-sm mt-0.5">在新建的專案頁面中，點擊藍字連結 <strong>「uploading an existing file」</strong> ➔ 將電腦裡的 <code>index.html</code> 拖曳進上傳框 ➔ 等待進度條跑完後，點擊下方綠色按鈕 <strong>「Commit changes」</strong> 確認儲存。</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 items-start bg-parchment p-3.5 rounded-xl border border-renaissanceGold/30">
+                            <span class="px-2.5 py-0.5 rounded bg-espresso text-goldLight font-bold text-xs mt-0.5 shrink-0">Step 3-4</span>
+                            <div>
+                                <h4 class="font-bold text-espresso">開啟 GitHub Pages 網站託管功能</h4>
+                                <p class="text-sm mt-0.5">點擊專案上方的 <strong>「Settings（設定）」</strong> ➔ 左側選單找到 <strong>「Pages」</strong> ➔ 在 <em>Build and deployment</em> 下方的 <strong>Branch</strong> 選單中，將 <code>None</code> 改為 <strong><code>main</code></strong>（資料夾保持 <code>/ (root)</code>）➔ 點擊 <strong>「Save」</strong>。</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 items-start bg-cypress/10 p-3.5 rounded-xl border border-cypress/40">
+                            <span class="px-2.5 py-0.5 rounded bg-cypress text-parchment font-bold text-xs mt-0.5 shrink-0">Step 3-5</span>
+                            <div>
+                                <h4 class="font-bold text-cypress">取得專屬個人網址！</h4>
+                                <p class="text-sm mt-0.5">等待約 1～2 分鐘後重新整理該頁面，上方就會出現 <strong>「Your site is live at https://你的帳號.github.io/專案名稱/」</strong>，點擊即可分享給任何人瀏覽！</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 步驟四：日後維護與擴充 -->
+                <section id="step4" class="bg-white/60 border border-renaissanceGold/50 rounded-xl p-5 sm:p-6 space-y-3">
+                    <div class="flex items-center gap-3 border-b border-renaissanceGold/30 pb-3">
+                        <span class="w-8 h-8 rounded-lg bg-espresso text-goldLight font-bold flex items-center justify-center shrink-0">4</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-espresso">日後更新網頁內容與嵌入 YouTube 影片技巧</h3>
+                    </div>
+                    <ul class="list-disc list-inside text-sm sm:text-base text-sepiaText space-y-2">
+                        <li><strong>直接線上修改：</strong>日後若想更新年齡、作品或文字，不需重傳檔案！直接到 GitHub 點擊 <code>index.html</code> ➔ 點擊右上角的 <strong>「鉛筆圖示 (Edit this file)」</strong> 修改後按 <strong>「Commit changes」</strong>，網頁約 1 分鐘後自動更新。</li>
+                        <li><strong>嵌入最新卡通影片：</strong>在你的 YouTube 影片下方點擊「分享」➔「嵌入 (Embed)」，複製 <code>&lt;iframe ...&gt;</code> 語法貼進網頁的 YouTube 卡片區塊中，就能讓訪客直接在網頁裡播放你的卡通作品。</li>
+                    </ul>
+                </section>
+
+            </div>
+
+            <!-- Modal 底部關閉列 -->
+            <div class="bg-parchmentDark px-5 sm:px-8 py-3.5 border-t border-renaissanceGold/40 flex items-center justify-between shrink-0">
+                <span class="text-xs text-sepiaText hidden sm:inline">提示：點擊視窗外部暗處或按 ESC 鍵亦可關閉教學捲軸</span>
+                <button onclick="closeTutorialModal()" class="ml-auto px-5 py-2 rounded-xl bg-espresso hover:bg-terracotta text-parchment font-bold text-sm transition cursor-pointer">
+                    完成閱讀，返回個人主頁
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 自訂訊息提示框 (取代 alert) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden bg-cypress text-parchment border border-goldLight px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-bold transition-all">
+        <i class="fa-solid fa-circle-check text-goldLight text-base"></i>
+        <span id="toastMessage">已成功複製提示詞到剪貼簿！</span>
+    </div>
+
+    <script>
+        // 取得 DOM 元素
+        const tutorialModal = document.getElementById('tutorialModal');
+        const modalBody = document.getElementById('modalBody');
+        const toastNotification = document.getElementById('toastNotification');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // 開啟教學 Modal
+        function openTutorialModal() {
+            tutorialModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // 防止背景頁面跟著滾動
+        }
+
+        // 關閉教學 Modal
+        function closeTutorialModal() {
+            tutorialModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Modal 內部平滑捲動至指定步驟
+        function scrollToStep(stepId) {
+            const target = document.getElementById(stepId);
+            if (target && modalBody) {
+                modalBody.scrollTo({
+                    top: target.offsetTop - 20,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // 點擊 Modal 外部遮罩關閉視窗
+        tutorialModal.addEventListener('click', function(e) {
+            if (e.target === tutorialModal) {
+                closeTutorialModal();
+            }
+        });
+
+        // 支援鍵盤 ESC 鍵關閉視窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !tutorialModal.classList.contains('hidden')) {
+                closeTutorialModal();
+            }
+        });
+
+        // 顯示自訂提示訊息 (Toast)
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastNotification.classList.remove('hidden');
+            setTimeout(() => {
+                toastNotification.classList.add('hidden');
+            }, 3000);
+        }
+
+        // 一鍵複製提示詞功能 (相容 iframe 環境)
+        function copyPromptText() {
+            const promptText = document.getElementById('promptTemplate').innerText;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = promptText;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const copyBtnText = document.getElementById('copyBtnText');
+                    copyBtnText.textContent = '已複製成功！';
+                    showToast('已將完整 AI 生成提示詞複製到剪貼簿！');
+                    setTimeout(() => {
+                        copyBtnText.textContent = '一鍵複製此提示詞';
+                    }, 2500);
+                } else {
+                    showToast('複製失敗，請手動選取文字複製。');
+                }
+            } catch (err) {
+                showToast('複製發生錯誤，請手動選取文字複製。');
+            } finally {
+                document.body.removeChild(tempTextArea);
+            }
+        }
+    </script>
+</body>
+</html>
